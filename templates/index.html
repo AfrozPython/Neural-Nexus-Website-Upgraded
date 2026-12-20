@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+{% block title %}{{ site.institute_name }} — {{ site.tagline }}{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">AI Education & Resource Hub</span>
+      <h1>{{ site.institute_name }}</h1>
+      <p class="hero-tagline">{{ site.tagline }}</p>
+      <p class="lead">{{ site.homepage_intro }}</p>
+      <div class="hero-cta">
+        <a href="/manuals" class="btn btn-primary btn-lg">Explore Manual Library</a>
+        <a href="#enquiry" class="btn btn-secondary btn-lg">Student Registration</a>
+      </div>
+      <div class="hero-metrics">
+        <div class="hero-metric">
+          <strong>{{ total_manuals }}+</strong>
+          <span>Downloadable Manuals</span>
+        </div>
+        <div class="hero-metric">
+          <strong>{{ total_categories }}</strong>
+          <span>Specialized Categories</span>
+        </div>
+        <div class="hero-metric">
+          <strong>{{ site.contact_number }}</strong>
+          <span>Admissions Helpline</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-panel">
+      <div class="hero-panel-header">
+        <span class="hero-panel-title">Industry-Ready Curriculum Tracks</span>
+        <span class="pill-cyan">2026 Edition</span>
+      </div>
+      <div class="hero-feature-list">
+        <div class="hero-feature-item">
+          <div class="feature-icon">ML</div>
+          <div>
+            <strong>Machine Learning & Deep Learning</strong>
+            <span>Classical ML, PyTorch, CNN, RNN, ANN, and LSTM systems.</span>
+          </div>
+        </div>
+        <div class="hero-feature-item">
+          <div class="feature-icon" style="color:var(--purple);">AI</div>
+          <div>
+            <strong>Generative AI, NLP & LLMs</strong>
+            <span>Transformers, prompt architecture, Fine-Tuning & evaluation.</span>
+          </div>
+        </div>
+        <div class="hero-feature-item">
+          <div class="feature-icon" style="color:var(--cyan);">AG</div>
+          <div>
+            <strong>RAG, Agentic AI & MCP</strong>
+            <span>Vector search, autonomous agents, and MCP tool automation.</span>
+          </div>
+        </div>
+        <div class="hero-feature-item">
+          <div class="feature-icon">DS</div>
+          <div>
+            <strong>Time Series & Applied Analytics</strong>
+            <span>Forecasting, Financial Analytics & engineering AI domains.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About Section -->
+<section class="section" id="about">
+  <div class="container about-grid">
+    <div>
+      <div class="section-header" style="margin-bottom:20px;">
+        <span class="pill-blue" style="margin-bottom:10px;display:inline-block;">About the Institute</span>
+        <h2>Practical AI Mastery Backed by Structured Training Manuals</h2>
+      </div>
+      <p style="font-size:1.03rem;color:var(--navy-soft);margin:0 0 22px;">
+        {{ site.institute_description }}
+      </p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="/manuals" class="btn btn-soft">Browse All {{ total_categories }} Categories</a>
+        <a href="#enquiry" class="btn btn-secondary">Request Program Guidance</a>
+      </div>
+    </div>
+
+    <div class="about-card">
+      <div class="pillar-grid">
+        <div class="pillar-item">
+          <strong>20 Focused Domains</strong>
+          <span>From Python & Statistics to Forward Deployed Engineering.</span>
+        </div>
+        <div class="pillar-item">
+          <strong>PDF Manual Library</strong>
+          <span>Structured, updated handbooks downloadable anytime.</span>
+        </div>
+        <div class="pillar-item">
+          <strong>Applied Projects</strong>
+          <span>Hands-on pipelines across Finance, Mech, Elec & Enterprise AI.</span>
+        </div>
+        <div class="pillar-item">
+          <strong>Direct Support</strong>
+          <span>Call or message our admissions desk at {{ site.contact_number }}.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Programs Section -->
+<section class="section section-soft" id="programs">
+  <div class="container">
+    <div class="section-header center">
+      <span class="pill-purple" style="margin-bottom:10px;display:inline-block;">Programs & Specializations</span>
+      <h2>Comprehensive AI & Data Science Programs</h2>
+      <p>Structured learning paths designed for students, analysts, engineers, and MBA finance professionals.</p>
+    </div>
+
+    <div class="programs-grid">
+      {% for course in site.courses %}
+      <article class="program-card">
+        <span class="program-badge">{{ course.duration }}</span>
+        <h3>{{ course.name }}</h3>
+        <p>{{ course.summary }}</p>
+        <div class="program-footer">
+          <span>{{ course.category }}</span>
+          <a href="#enquiry" onclick="NNPublic.prefillCourse('{{ course.name | e }}')">Enquire →</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Featured Training Manuals -->
+<section class="section" id="featured-manuals">
+  <div class="container">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:32px;">
+      <div class="section-header" style="margin-bottom:0;">
+        <span class="pill-cyan" style="margin-bottom:10px;display:inline-block;">Available Training Manuals</span>
+        <h2>Featured Downloadable Manuals</h2>
+        <p>Preview descriptions, page counts, and difficulty levels—register once per download to receive your PDF.</p>
+      </div>
+      <a href="/manuals" class="btn btn-primary">View Full Manual Library ({{ total_manuals }})</a>
+    </div>
+
+    <div class="manuals-grid">
+      {% for manual in featured_manuals %}
+      <article class="manual-card">
+        <div class="manual-cover">
+          <img src="{{ manual.cover_url or '/static/img/logo.svg' }}" alt="{{ manual.title }}" loading="lazy" />
+          <span class="manual-level-badge">{{ manual.difficulty_level }}</span>
+        </div>
+        <div class="manual-body">
+          <div class="manual-cat">{{ manual.category_name }}</div>
+          <h3>{{ manual.title }}</h3>
+          <p class="manual-desc">{{ manual.short_description }}</p>
+          <div class="manual-meta">
+            <span>{{ manual.page_count }} pages</span>
+            <span>Updated {{ (manual.updated_at or manual.publication_date)[:10] }}</span>
+          </div>
+          <div class="manual-actions">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="NNPublic.openManualDetails({{ manual.id }})">Details</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="NNPublic.openDownloadModal({{ manual.id }}, '{{ manual.title | replace("'", "\\'") | e }}')">Download PDF</button>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Student Registration & Enquiry Section -->
+<section class="section section-soft" id="enquiry">
+  <div class="container enquiry-layout">
+    <div>
+      <div class="section-header" style="margin-bottom:24px;">
+        <span class="pill-blue" style="margin-bottom:10px;display:inline-block;">Student Registration</span>
+        <h2>Register or Submit a Course Enquiry</h2>
+        <p>Receive syllabus details, batch schedules, fee structures, and personalized program guidance.</p>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-row">
+          <div class="feature-icon">☎</div>
+          <div>
+            <strong style="display:block;color:var(--navy);">Direct Helpline</strong>
+            <a href="tel:{{ site.contact_number }}" style="font-size:1.12rem;font-weight:700;">{{ site.contact_number }}</a>
+          </div>
+        </div>
+        <div class="contact-row">
+          <div class="feature-icon" style="color:var(--purple);">✉</div>
+          <div>
+            <strong style="display:block;color:var(--navy);">Admissions Email</strong>
+            <span style="color:var(--navy-soft);">{{ site.contact_email }}</span>
+          </div>
+        </div>
+        <div class="contact-row">
+          <div class="feature-icon" style="color:var(--cyan);">◎</div>
+          <div>
+            <strong style="display:block;color:var(--navy);">Learning Format</strong>
+            <span style="color:var(--navy-soft);">{{ site.contact_location }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h3 style="margin:0 0 6px;font-size:1.3rem;color:var(--navy);">Student Enquiry Form</h3>
+      <p style="margin:0 0 20px;font-size:0.92rem;color:var(--muted);">Fields marked with * are required. You'll receive a unique Enquiry ID upon submission.</p>
+
+      <div id="enquiryAlert"></div>
+
+      <form id="enquiryForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="enqFullName">Full Name *</label>
+            <input class="input" type="text" id="enqFullName" required placeholder="Your full name" maxlength="120" />
+          </div>
+          <div class="form-group">
+            <label for="enqMobile">Mobile Number *</label>
+            <input class="input" type="tel" id="enqMobile" required placeholder="10-digit mobile number" maxlength="20" />
+          </div>
+          <div class="form-group">
+            <label for="enqEmail">Email Address *</label>
+            <input class="input" type="email" id="enqEmail" required placeholder="you@example.com" maxlength="160" />
+          </div>
+          <div class="form-group">
+            <label for="enqCourse">Course Interested In *</label>
+            <select class="select" id="enqCourse" required>
+              <option value="">Select a program or category...</option>
+              {% for course in site.courses %}
+              <option value="{{ course.name }}">{{ course.name }}</option>
+              {% endfor %}
+              {% for cat in categories %}
+              <option value="{{ cat.name }}">{{ cat.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="enqCity">City / Location *</label>
+            <input class="input" type="text" id="enqCity" required placeholder="e.g. Gurugram, Delhi, Bengaluru" maxlength="120" />
+          </div>
+          <div class="form-group">
+            <label for="enqQualification">Educational Qualification *</label>
+            <input class="input" type="text" id="enqQualification" required placeholder="e.g. B.Tech, MBA, M.Sc, BCA" maxlength="120" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:8px;" id="enqSubmitBtn">
+          Submit Registration / Enquiry
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

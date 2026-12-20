@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — {{ site.institute_name }}</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="stylesheet" href="/static/css/admin.css" />
+</head>
+<body class="admin-body">
+  <div class="admin-shell">
+    <!-- Left Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="sidebar-brand">
+        <img src="/static/img/logo.svg" alt="Logo" />
+        <div>
+          <strong>Neural Nexus AI</strong>
+          <span>Admin Console</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-panel="dashboard">Dashboard</button>
+        <button class="nav-item" data-panel="manuals">Manage Manuals</button>
+        <button class="nav-item" data-panel="add-manual">Add New Manual</button>
+        <button class="nav-item" data-panel="categories">Manage Categories</button>
+        <button class="nav-item" data-panel="enquiries">Student Enquiries</button>
+        <button class="nav-item" data-panel="downloads">Manual Downloads</button>
+        <button class="nav-item" data-panel="analytics">Analytics</button>
+        <button class="nav-item" data-panel="settings">Website Settings</button>
+        <button class="nav-item" data-panel="password">Change Password</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/api/admin/backup/download" class="btn btn-soft btn-sm" style="width:100%;">Download DB Backup</a>
+        <a href="/" target="_blank" class="btn btn-secondary btn-sm" style="width:100%;">View Public Site ↗</a>
+        <button class="nav-item danger" id="logoutBtn" style="justify-content:center;">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button class="sidebar-toggle" id="sidebarToggle" aria-label="Menu">☰</button>
+          <div class="topbar-title">
+            <h1 id="topbarHeading">Dashboard Overview</h1>
+            <p>Signed in as <strong>{{ admin.username }}</strong></p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary btn-sm" onclick="NNAdmin.switchPanel('add-manual')">+ Add Manual</button>
+        </div>
+      </header>
+
+      <div class="admin-content">
+        <div id="globalToast"></div>
+
+        <!-- 1. DASHBOARD -->
+        <section class="admin-panel active" id="panel-dashboard">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Manuals</div>
+              <div class="kpi-value" id="kpiManuals">0</div>
+              <div class="kpi-sub" id="kpiPublishedSub">0 Published</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Student Enquiries</div>
+              <div class="kpi-value" id="kpiEnquiries">0</div>
+              <div class="kpi-sub">All leads saved</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Manual Downloads</div>
+              <div class="kpi-value" id="kpiDownloads">0</div>
+              <div class="kpi-sub">Tracked separately</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Registered Visitors</div>
+              <div class="kpi-value" id="kpiVisitors">0</div>
+              <div class="kpi-sub">Unique emails</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Total Categories</div>
+              <div class="kpi-value" id="kpiCategories">0</div>
+              <div class="kpi-sub">Active subjects</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Recent Downloads</div>
+              <div class="kpi-value" id="kpiRecent">0</div>
+              <div class="kpi-sub">Latest batch</div>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="surface-card">
+              <div class="card-head"><h3>Daily Downloads Trend</h3></div>
+              <div class="chart-box" id="dashDailyChart"></div>
+            </div>
+            <div class="surface-card">
+              <div class="card-head"><h3>Top Downloaded Manuals</h3></div>
+              <div class="chart-box" id="dashTopManualsChart"></div>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div class="card-head">
+              <h3>Recent Manual Downloads</h3>
+              <button class="btn btn-secondary btn-sm" onclick="NNAdmin.switchPanel('downloads')">View All Downloads →</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Record ID</th>
+                    <th>Visitor</th>
+                    <th>Manual</th>
+                    <th>Category</th>
+                    <th>Date & Time</th>
+                  </tr>
+                </thead>
+                <tbody id="recentDownloadsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. MANAGE MANUALS -->
+        <section class="admin-panel" id="panel-manuals">
+          <div class="surface-card">
+            <div class="card-head">
+              <h2>Manual Library Management</h2>
+              <button class="btn btn-primary btn-sm" onclick="NNAdmin.switchPanel('add-manual')">+ Add New Manual</button>
+            </div>
+            <div class="toolbar">
+              <input class="input" type="search" id="admManualSearch" placeholder="Search title, code, or tags..." />
+              <select class="select" id="admManualCatFilter"><option value="">All Categories</option></select>
+              <select class="select" id="admManualStatusFilter">
+                <option value="">All Statuses</option>
+                <option value="Published">Published</option>
+                <option value="Draft">Draft</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" onclick="NNAdmin.loadManuals()">Filter</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Manual</th>
+                    <th>Category</th>
+                    <th>Level / Pages</th>
+                    <th>Downloads</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="manualsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. ADD NEW MANUAL -->
+        <section class="admin-panel" id="panel-add-manual">
+          <div class="surface-card">
+            <div class="card-head">
+              <h2>Add New Training Manual</h2>
+              <span class="pill-blue">PDF stored permanently on server</span>
+            </div>
+            <div id="addManualAlert"></div>
+            <form id="addManualForm">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="newTitle">Manual Title *</label>
+                  <input class="input" id="newTitle" name="title" required placeholder="e.g. Fine-Tuning LLMs with LoRA & QLoRA" />
+                </div>
+                <div class="form-group">
+                  <label for="newCategory">Category *</label>
+                  <select class="select" id="newCategory" name="category_id" required></select>
+                </div>
+                <div class="form-group full">
+                  <label for="newShortDesc">Short Description *</label>
+                  <textarea class="textarea" id="newShortDesc" name="short_description" required placeholder="Concise description displayed on the manual card..." style="min-height:80px;"></textarea>
+                </div>
+                <div class="form-group full">
+                  <label for="newDetailDesc">Detailed Description</label>
+                  <textarea class="textarea" id="newDetailDesc" name="detailed_description" placeholder="Full syllabus topics, tools, and outcomes shown in the Details modal..."></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="newPages">Number of Pages *</label>
+                  <input class="input" type="number" id="newPages" name="page_count" min="1" value="80" required />
+                </div>
+                <div class="form-group">
+                  <label for="newLevel">Difficulty Level *</label>
+                  <select class="select" id="newLevel" name="difficulty_level" required>
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate" selected>Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="newAuthor">Author / Institute</label>
+                  <input class="input" id="newAuthor" name="author" value="Neural Nexus AI Institute" />
+                </div>
+                <div class="form-group">
+                  <label for="newPubDate">Publication Date</label>
+                  <input class="input" type="date" id="newPubDate" name="publication_date" />
+                </div>
+                <div class="form-group">
+                  <label for="newTags">Tags / Keywords (comma-separated)</label>
+                  <input class="input" id="newTags" name="tags" placeholder="llm, lora, qlora, pytorch" />
+                </div>
+                <div class="form-group">
+                  <label for="newStatus">Display Status</label>
+                  <select class="select" id="newStatus" name="status_val">
+                    <option value="Published">Published (Visible on site)</option>
+                    <option value="Draft">Draft (Hidden from public)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="newPdf">PDF File * (max 25 MB)</label>
+                  <input class="input" type="file" id="newPdf" name="pdf_file" accept=".pdf,application/pdf" required />
+                </div>
+                <div class="form-group">
+                  <label for="newCover">Cover Image (optional — auto-generated if blank)</label>
+                  <input class="input" type="file" id="newCover" name="cover_image" accept="image/png,image/jpeg,image/webp" />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-lg" id="addManualBtn" style="margin-top:10px;">
+                Save Manual & Publish
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 4. MANAGE CATEGORIES -->
+        <section class="admin-panel" id="panel-categories">
+          <div class="surface-card">
+            <div class="card-head"><h2>Add / Manage Manual Categories</h2></div>
+            <div id="catAlert"></div>
+            <form id="addCatForm" class="toolbar" style="align-items:flex-end;">
+              <div style="flex:1 1 200px;">
+                <label style="font-size:0.82rem;font-weight:600;color:var(--navy);">Category Name *</label>
+                <input class="input" id="catName" required placeholder="e.g. Computer Vision" style="width:100%;" />
+              </div>
+              <div style="flex:2 1 260px;">
+                <label style="font-size:0.82rem;font-weight:600;color:var(--navy);">Short Description</label>
+                <input class="input" id="catDesc" placeholder="Brief summary of topics" style="width:100%;" />
+              </div>
+              <button type="submit" class="btn btn-primary">Add Category</button>
+            </form>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Order</th>
+                    <th>Category Name</th>
+                    <th>Description</th>
+                    <th>Manuals</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="categoriesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. STUDENT ENQUIRIES -->
+        <section class="admin-panel" id="panel-enquiries">
+          <div class="surface-card">
+            <div class="card-head">
+              <h2>Student Enquiries</h2>
+              <button class="btn btn-primary btn-sm" onclick="NNAdmin.exportEnquiries()">Export to Excel (.xlsx)</button>
+            </div>
+            <div class="toolbar">
+              <input class="input" type="search" id="enqSearch" placeholder="Search name, mobile, email, ID..." />
+              <select class="select" id="enqCourseFilter"><option value="">All Courses</option></select>
+              <input class="input" type="text" id="enqLocationFilter" placeholder="Filter by city/location..." />
+              <input class="input" type="date" id="enqDateFrom" />
+              <input class="input" type="date" id="enqDateTo" />
+              <button class="btn btn-secondary btn-sm" onclick="NNAdmin.loadEnquiries()">Apply</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Enquiry ID</th>
+                    <th>Name</th>
+                    <th>Mobile</th>
+                    <th>Email</th>
+                    <th>Course</th>
+                    <th>Qualification</th>
+                    <th>Location</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="enquiriesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. MANUAL DOWNLOADS -->
+        <section class="admin-panel" id="panel-downloads">
+          <div class="surface-card">
+            <div class="card-head">
+              <h2>Manual Download Records</h2>
+              <button class="btn btn-primary btn-sm" onclick="NNAdmin.exportDownloads()">Export Downloads to Excel (.xlsx)</button>
+            </div>
+            <div class="toolbar">
+              <input class="input" type="search" id="dlSearch" placeholder="Search visitor, mobile, email, manual..." />
+              <select class="select" id="dlCatFilter"><option value="">All Categories</option></select>
+              <input class="input" type="date" id="dlDateFrom" />
+              <input class="input" type="date" id="dlDateTo" />
+              <button class="btn btn-secondary btn-sm" onclick="NNAdmin.loadDownloads()">Apply</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Record ID</th>
+                    <th>Visitor Name</th>
+                    <th>Mobile</th>
+                    <th>Email</th>
+                    <th>Manual Title</th>
+                    <th>Category</th>
+                    <th>Download Date</th>
+                  </tr>
+                </thead>
+                <tbody id="downloadsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. ANALYTICS -->
+        <section class="admin-panel" id="panel-analytics">
+          <div class="charts-grid">
+            <div class="surface-card">
+              <div class="card-head"><h3>Daily Downloads</h3></div>
+              <div class="chart-box" id="anaDailyChart"></div>
+            </div>
+            <div class="surface-card">
+              <div class="card-head"><h3>Monthly Downloads</h3></div>
+              <div class="chart-box" id="anaMonthlyChart"></div>
+            </div>
+            <div class="surface-card">
+              <div class="card-head"><h3>Category Interest (Downloads)</h3></div>
+              <div class="chart-box" id="anaCategoryChart"></div>
+            </div>
+            <div class="surface-card">
+              <div class="card-head"><h3>Student Enquiries by Course</h3></div>
+              <div class="chart-box" id="anaCourseEnqChart"></div>
+            </div>
+          </div>
+          <div class="surface-card">
+            <div class="card-head"><h3>Recent Admin Activity Log</h3></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Admin</th><th>Action</th><th>Entity</th><th>Details</th><th>Timestamp</th></tr>
+                </thead>
+                <tbody id="activityLogsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. WEBSITE SETTINGS (CMS) -->
+        <section class="admin-panel" id="panel-settings">
+          <div class="surface-card">
+            <div class="card-head">
+              <h2>Website Content Management</h2>
+              <span class="pill-cyan">Changes apply live with zero code edits</span>
+            </div>
+            <div id="settingsAlert"></div>
+            <form id="settingsForm">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Institute Name</label>
+                  <input class="input" id="set_institute_name" />
+                </div>
+                <div class="form-group">
+                  <label>Tagline</label>
+                  <input class="input" id="set_tagline" />
+                </div>
+                <div class="form-group full">
+                  <label>Homepage Introduction</label>
+                  <textarea class="textarea" id="set_homepage_intro" style="min-height:80px;"></textarea>
+                </div>
+                <div class="form-group full">
+                  <label>About the Institute Description</label>
+                  <textarea class="textarea" id="set_institute_description" style="min-height:95px;"></textarea>
+                </div>
+                <div class="form-group">
+                  <label>Contact Number</label>
+                  <input class="input" id="set_contact_number" />
+                </div>
+                <div class="form-group">
+                  <label>Contact Email</label>
+                  <input class="input" id="set_contact_email" />
+                </div>
+                <div class="form-group">
+                  <label>Location / Mode</label>
+                  <input class="input" id="set_contact_location" />
+                </div>
+                <div class="form-group">
+                  <label>Show Announcement Banner</label>
+                  <select class="select" id="set_announcement_enabled">
+                    <option value="true">Enabled</option>
+                    <option value="false">Hidden</option>
+                  </select>
+                </div>
+                <div class="form-group full">
+                  <label>Announcement Banner Text</label>
+                  <input class="input" id="set_announcement_banner" />
+                </div>
+                <div class="form-group full">
+                  <label>Footer Text</label>
+                  <input class="input" id="set_footer_text" />
+                </div>
+                <div class="form-group full">
+                  <label>Featured Programs (JSON Array)</label>
+                  <textarea class="textarea" id="set_courses_json" style="min-height:140px;font-family:monospace;font-size:0.84rem;"></textarea>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-lg" style="margin-top:8px;">Save Website Content</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 9. CHANGE PASSWORD -->
+        <section class="admin-panel" id="panel-password">
+          <div class="surface-card" style="max-width:520px;">
+            <div class="card-head"><h2>Change Admin Password</h2></div>
+            <div id="dashPwAlert"></div>
+            <form id="dashPwForm">
+              <div class="form-group">
+                <label>Current Password</label>
+                <input class="input" type="password" id="dCurPw" required />
+              </div>
+              <div class="form-group">
+                <label>New Password</label>
+                <input class="input" type="password" id="dNewPw" required minlength="8" />
+              </div>
+              <div class="form-group">
+                <label>Confirm New Password</label>
+                <input class="input" type="password" id="dConfirmPw" required minlength="8" />
+              </div>
+              <button type="submit" class="btn btn-primary">Update Password</button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Description Management Modal (No PDF re-upload needed) -->
+  <div class="modal-backdrop" id="descModal">
+    <div class="modal-card">
+      <button class="modal-close" type="button" onclick="NNAdmin.closeModal('descModal')">×</button>
+      <h3 class="modal-title">Edit Manual Description</h3>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:0.9rem;">
+        Update <strong id="descManualTitle" style="color:var(--navy);"></strong> without re-uploading the PDF. Existing PDF and historical downloads are preserved.
+      </p>
+      <div id="descModalAlert"></div>
+      <form id="descEditForm">
+        <input type="hidden" id="descManualId" />
+        <div class="form-group">
+          <label>Short Description (Card Preview) *</label>
+          <textarea class="textarea" id="descShortInput" required style="min-height:90px;"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Detailed Description (Full Details Modal)</label>
+          <textarea class="textarea" id="descDetailInput" style="min-height:130px;"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Save Description Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Full Manual Edit Modal -->
+  <div class="modal-backdrop" id="editManualModal">
+    <div class="modal-card wide">
+      <button class="modal-close" type="button" onclick="NNAdmin.closeModal('editManualModal')">×</button>
+      <h3 class="modal-title">Edit Manual & Replace Files</h3>
+      <div id="editManualAlert"></div>
+      <form id="editManualForm">
+        <input type="hidden" id="editId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Manual Title *</label>
+            <input class="input" id="editTitle" required />
+          </div>
+          <div class="form-group">
+            <label>Category *</label>
+            <select class="select" id="editCategory" required></select>
+          </div>
+          <div class="form-group full">
+            <label>Short Description *</label>
+            <textarea class="textarea" id="editShortDesc" required style="min-height:75px;"></textarea>
+          </div>
+          <div class="form-group full">
+            <label>Detailed Description</label>
+            <textarea class="textarea" id="editDetailDesc" style="min-height:100px;"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Pages</label>
+            <input class="input" type="number" id="editPages" min="0" />
+          </div>
+          <div class="form-group">
+            <label>Difficulty Level</label>
+            <select class="select" id="editLevel">
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Advanced">Advanced</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Author / Institute</label>
+            <input class="input" id="editAuthor" />
+          </div>
+          <div class="form-group">
+            <label>Publication Date</label>
+            <input class="input" type="date" id="editPubDate" />
+          </div>
+          <div class="form-group">
+            <label>Tags / Keywords</label>
+            <input class="input" id="editTags" />
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select class="select" id="editStatus">
+              <option value="Published">Published</option>
+              <option value="Draft">Draft</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Replace PDF (optional)</label>
+            <input class="input" type="file" id="editPdf" accept=".pdf,application/pdf" />
+          </div>
+          <div class="form-group">
+            <label>Replace Cover Image (optional)</label>
+            <input class="input" type="file" id="editCover" accept="image/png,image/jpeg,image/webp" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px;">Save All Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Enquiry Detail Modal -->
+  <div class="modal-backdrop" id="enqDetailModal">
+    <div class="modal-card">
+      <button class="modal-close" type="button" onclick="NNAdmin.closeModal('enqDetailModal')">×</button>
+      <h3 class="modal-title">Enquiry Details</h3>
+      <div id="enqDetailBody"></div>
+    </div>
+  </div>
+
+  <script>
+    window.__CSRF_TOKEN__ = {{ admin.csrf_token | tojson }};
+  </script>
+  <script src="/static/js/charts.js"></script>
+  <script src="/static/js/admin.js"></script>
+</body>
+</html>

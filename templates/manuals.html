@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Manual Library — {{ site.institute_name }}{% endblock %}
+
+{% block content %}
+<section class="library-hero">
+  <div class="container">
+    <span class="pill-blue" style="margin-bottom:10px;display:inline-block;">Official Educational Repository</span>
+    <h1 style="margin:0 0 10px;font-size:clamp(1.85rem,3vw,2.5rem);color:var(--navy);">AI & Engineering Manual Library</h1>
+    <p style="margin:0;color:var(--muted);font-size:1.03rem;max-width:720px;">
+      Browse curated, industry-aligned training manuals across {{ categories|length }} core subjects.
+      Search by keyword, filter by category or level, preview details, and complete the quick registration form to download any PDF.
+    </p>
+
+    <div class="filter-bar">
+      <input class="input" type="search" id="libSearch" placeholder="Search manuals by title, topic, or keyword..." />
+      <select class="select" id="libCategory">
+        <option value="">All Categories ({{ categories|length }})</option>
+        {% for cat in categories %}
+        <option value="{{ cat.id }}">{{ cat.name }} ({{ cat.manual_count }})</option>
+        {% endfor %}
+      </select>
+      <select class="select" id="libLevel">
+        <option value="">All Levels</option>
+        <option value="Beginner">Beginner</option>
+        <option value="Intermediate">Intermediate</option>
+        <option value="Advanced">Advanced</option>
+      </select>
+      <select class="select" id="libSort">
+        <option value="latest">Sort: Latest</option>
+        <option value="popular">Sort: Most Downloaded</option>
+        <option value="title">Sort: Title (A–Z)</option>
+        <option value="pages">Sort: Page Count</option>
+      </select>
+    </div>
+
+    <div class="category-chips" id="categoryChips">
+      <button type="button" class="chip active" data-cat="">All</button>
+      {% for cat in categories %}
+      <button type="button" class="chip" data-cat="{{ cat.id }}">{{ cat.name }}</button>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:34px;">
+  <div class="container">
+    <div class="results-meta">
+      <span id="libCountText">Loading manuals…</span>
+      <span>Total Published Manuals: <strong style="color:var(--navy);" id="libTotalCount">{{ total_manuals }}</strong></span>
+    </div>
+
+    <div class="manuals-grid" id="manualsGrid"></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.NNPublic.initLibraryPage();
+</script>
+{% endblock %}

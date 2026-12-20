@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ site.institute_name }} — {{ site.tagline }}{% endblock %}</title>
+  <meta name="description" content="{{ site.homepage_intro }}" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  {% if site.announcement_enabled_bool and site.announcement_banner %}
+  <div class="announcement-bar">
+    <span>{{ site.announcement_banner }}</span>
+    <a href="/manuals">Browse Manuals →</a>
+  </div>
+  {% endif %}
+
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="/">
+        <img src="/static/img/logo.svg" alt="Neural Nexus AI Institute Logo" />
+        <span class="brand-text">
+          <span class="brand-title">{{ site.institute_name }}</span>
+          <span class="brand-sub">AI Manual Library</span>
+        </span>
+      </a>
+
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="/" class="{{ 'active' if active_page == 'home' else '' }}">Home</a></li>
+          <li><a href="/#about">About</a></li>
+          <li><a href="/#programs">Programs</a></li>
+          <li><a href="/manuals" class="{{ 'active' if active_page == 'manuals' else '' }}">Manual Library</a></li>
+          <li><a href="/#enquiry">Register</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="/#enquiry" class="btn btn-primary btn-sm">Enquire Now</a>
+        <a href="/admin/login" class="btn btn-secondary btn-sm">Admin</a>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Mandatory Registration Modal for PDF Downloads -->
+  <div class="modal-backdrop" id="downloadModal" role="dialog" aria-modal="true" aria-labelledby="downloadModalTitle">
+    <div class="modal-card">
+      <button class="modal-close" type="button" onclick="NNPublic.closeModal('downloadModal')" aria-label="Close">×</button>
+      <h3 class="modal-title" id="downloadModalTitle">Download Training Manual</h3>
+      <p style="margin:0 0 18px;color:var(--muted);font-size:0.93rem;">
+        Please complete this quick registration to unlock your PDF download for
+        <strong id="downloadManualName" style="color:var(--navy);"></strong>.
+      </p>
+      <div id="downloadAlert"></div>
+      <form id="downloadRegForm">
+        <input type="hidden" id="downloadManualId" />
+        <div class="form-group">
+          <label for="dlFullName">Full Name *</label>
+          <input class="input" type="text" id="dlFullName" required placeholder="Enter your full name" maxlength="120" />
+        </div>
+        <div class="form-group">
+          <label for="dlMobile">Mobile Number *</label>
+          <input class="input" type="tel" id="dlMobile" required placeholder="e.g. 9876543210" maxlength="20" />
+        </div>
+        <div class="form-group">
+          <label for="dlEmail">Email Address *</label>
+          <input class="input" type="email" id="dlEmail" required placeholder="you@example.com" maxlength="160" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;" id="dlSubmitBtn">
+          Verify & Download PDF
+        </button>
+      </form>
+      <p style="margin:14px 0 0;font-size:0.8rem;color:var(--muted);text-align:center;">
+        Your contact details remain private and are never displayed publicly.
+      </p>
+    </div>
+  </div>
+
+  <!-- Manual Details Preview Modal -->
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-card wide">
+      <button class="modal-close" type="button" onclick="NNPublic.closeModal('detailModal')" aria-label="Close">×</button>
+      <div id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <footer class="footer" id="contact">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/" style="margin-bottom:14px;">
+            <img src="/static/img/logo.svg" alt="Logo" />
+            <span class="brand-text">
+              <span class="brand-title">{{ site.institute_name }}</span>
+              <span class="brand-sub">AI Education Platform</span>
+            </span>
+          </a>
+          <p style="margin:0;color:var(--muted);font-size:0.93rem;max-width:340px;">
+            {{ site.tagline }}
+          </p>
+        </div>
+
+        <div>
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/#about">About the Institute</a></li>
+            <li><a href="/#programs">AI & Data Science Programs</a></li>
+            <li><a href="/manuals">Manual Library</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Core Tracks</h4>
+          <ul>
+            <li><a href="/manuals">Machine Learning & Deep Learning</a></li>
+            <li><a href="/manuals">Generative AI, NLP & LLMs</a></li>
+            <li><a href="/manuals">RAG & Agentic AI</a></li>
+            <li><a href="/manuals">MCP & AI Automation</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Contact Information</h4>
+          <ul>
+            <li><strong style="color:var(--navy);">Phone:</strong> <a href="tel:{{ site.contact_number }}">{{ site.contact_number }}</a></li>
+            <li><strong style="color:var(--navy);">Email:</strong> {{ site.contact_email }}</li>
+            <li><strong style="color:var(--navy);">Mode:</strong> {{ site.contact_location }}</li>
+            <li><a href="/admin/login">Admin Portal Login →</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>{{ site.footer_text }}</span>
+        <span>Contact: {{ site.contact_number }}</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/js/public.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

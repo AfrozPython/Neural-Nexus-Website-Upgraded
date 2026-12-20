@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login — {{ site.institute_name }}</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="stylesheet" href="/static/css/admin.css" />
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <img src="/static/img/logo.svg" alt="Neural Nexus AI" />
+        <div>
+          <strong style="display:block;color:var(--navy);font-size:1rem;">{{ site.institute_name }}</strong>
+          <span style="font-size:0.78rem;color:var(--blue);font-weight:700;text-transform:uppercase;">Admin Portal</span>
+        </div>
+      </div>
+
+      <h1>Administrator Sign In</h1>
+      <p class="sub">Sign in securely to manage manuals, descriptions, student enquiries, analytics, and website content.</p>
+
+      <div id="loginAlert"></div>
+
+      <form id="adminLoginForm" autocomplete="off">
+        <div class="form-group">
+          <label for="loginUsername">Username</label>
+          <input class="input" type="text" id="loginUsername" required placeholder="Enter admin username" autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input class="input" type="password" id="loginPassword" required placeholder="Enter password" autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:8px;" id="loginBtn">
+          Sign In Securely
+        </button>
+      </form>
+
+      <p style="margin:20px 0 0;text-align:center;font-size:0.88rem;color:var(--muted);">
+        <a href="/">← Back to Public Website</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('adminLoginForm');
+    const alertBox = document.getElementById('loginAlert');
+    const btn = document.getElementById('loginBtn');
+
+    function showErr(msg) {
+      alertBox.innerHTML = `<div class="alert alert-error"></div>`;
+      alertBox.firstElementChild.textContent = msg;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertBox.innerHTML = '';
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('loginUsername').value.trim(),
+            password: document.getElementById('loginPassword').value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showErr(data.detail || 'Authentication failed.');
+        } else {
+          window.location.href = data.redirect_url || '/admin';
+        }
+      } catch (err) {
+        showErr('Network error. Please try again.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In Securely';
+      }
+    });
+  </script>
+</body>
+</html>
